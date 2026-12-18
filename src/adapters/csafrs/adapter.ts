@@ -4,7 +4,7 @@ import { startWorkerRun, type WorkerLike } from '../library/runner.ts'
 import type { CsafRsInput } from './execute.ts'
 import pin from './pin.json'
 
-/** The worker, and with it the 15.6 MB WASM module, is created only when a run starts. */
+/** The worker, and with it the 13 MB WASM module, is created only when a run starts. */
 export function createCsafRsWorker(): WorkerLike<CsafRsInput> {
   return new Worker(new URL('./worker.ts', import.meta.url), {
     type: 'module',

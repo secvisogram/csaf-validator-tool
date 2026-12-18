@@ -46,7 +46,7 @@ describe('the csaf-rs adapter', () => {
     const { adapter } = setup()
     expect(adapter.id).toBe('csaf-rs-wasm')
     expect(adapter.availability).toEqual({ available: true })
-    expect(adapter.componentVersion).toBe('0.7.3')
+    expect(adapter.componentVersion).toBe('0.7.4')
   })
 
   it('creates no worker until a run starts, so the WASM does not load earlier', () => {
