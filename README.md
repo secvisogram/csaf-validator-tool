@@ -11,7 +11,7 @@ The tool is deployed at <https://secvisogram.github.io/csaf-validator-tool/>.
 The app offers four validators:
 
 - `csaf-validator-lib`, running in the browser
-- `csaf-rs-wasm` (`@csaf-rs/csaf-rs@0.7.3`), running in the browser in a Web Worker
+- `csaf-rs-wasm` (`@csaf-rs/csaf-rs@0.7.4`), running in the browser in a Web Worker
 - `csaf-validator-service`, an externally operated JavaScript HTTP service
 - `csaf-service`, a Rust HTTP service owned upstream. The local Compose stack builds it from a submodule, and it can be operated separately
 
@@ -22,7 +22,7 @@ See [docs/spec.md](docs/spec.md) for the full specification (context and scope, 
 ## Tech stack
 
 - React 19, TypeScript 7, Vite 8 and npm (Node 24, committed lockfile, `npm ci`), i18next (English UI)
-- `@secvisogram/csaf-validator-lib` and `@csaf-rs/csaf-rs` 0.7.3 (WebAssembly, unpatched) as in-browser validators, each in a module Web Worker. `yaml` reads the hint file
+- `@secvisogram/csaf-validator-lib` and `@csaf-rs/csaf-rs` 0.7.4 (WebAssembly, unpatched) as in-browser validators, each in a module Web Worker. `yaml` reads the hint file
 - Vitest with jsdom and Testing Library for unit and component tests, Playwright for browser tests in stable Chrome and Firefox, Ajv (development only) for the catalogue schema
 - oxlint and oxfmt for linting and formatting
 - Docker Compose and nginx for the local deployment
@@ -178,7 +178,7 @@ A **pin** is the exact artifact of a validator component that the tool ships (`s
 
 **csaf-validator-lib** is pinned to an exact version. The worker loads the modules of the selected tests (this can take several seconds) and runs them one at a time, showing each result as soon as it returns. A test that throws is an execution error for that test only. Cancel terminates the worker and keeps the results already returned. A test with no function in the pinned library is a gap. The spell check 6.3.8 and the network-enabled tests do not run in the browser and are shown as unavailable. The schema check uses the library's `csaf_2_0` or `csaf_2_1` schema, not the `_strict` variants, which the catalogue has no entry for. `src/adapters/library/deviations.json` keeps evidence notes for known deviations, which do not stop a test from running. To update the library, change the pin in `package.json` and the lockfile, and the `version` in `pin.json` and `deviations.json`. A test checks that the naming rule resolves every function the installed library exports for a catalogue test.
 
-**csaf-rs-wasm** is pinned to exactly 0.7.3 and not patched. It runs only in a module Web Worker, because the 15.6 MB WebAssembly module cannot be instantiated on the main thread in Chrome. The worker is created when a run starts. The package cannot run individual tests, so every run calls `validateCsaf20` or `validateCsaf21` with the `full` preset of the selected version, and the adapter keeps the results of the selected tests. The call is synchronous: the run shows an indeterminate progress bar, all results appear together, and cancelling discards the run. CSAF 2.1 support in the package is experimental.
+**csaf-rs-wasm** is pinned to exactly 0.7.4 and not patched. It runs only in a module Web Worker, because the 13 MB WebAssembly module cannot be instantiated on the main thread in Chrome. The worker is created when a run starts. The package cannot run individual tests, so every run calls `validateCsaf20` or `validateCsaf21` with the `full` preset of the selected version, and the adapter keeps the results of the selected tests. The call is synchronous: the run shows an indeterminate progress bar, all results appear together, and cancelling discards the run. CSAF 2.1 support in the package is experimental.
 
 | csaf-rs status             | Shown as                                                                   |
 | -------------------------- | -------------------------------------------------------------------------- |
@@ -188,7 +188,7 @@ A **pin** is the exact artifact of a validator component that the tool ships (`s
 | `NotFound`                 | An implementation gap for that selected test: unavailable, with no outcome |
 | An ID not in the catalogue | Uncatalogued, with its original ID and details                             |
 
-A selected test missing from the response is shown as missing. A malformed response or an exception from the package fails the whole run. Tests that csaf-rs 0.7.3 reports as `NotFound` for the OASIS test documents (3 for CSAF 2.0, 29 for CSAF 2.1, including all network-enabled tests) are not listed anywhere: they appear as gaps when a run includes them. The package's TypeScript source does not compile under this repository's strict settings, so `tsconfig.json` maps it to the local declaration `src/adapters/csafrs/csaf-rs.d.ts`, and a test checks that every declared function exists in the package.
+A selected test missing from the response is shown as missing. A malformed response or an exception from the package fails the whole run. Tests that csaf-rs 0.7.4 reports as `NotFound` for the OASIS test documents (3 for CSAF 2.0, 29 for CSAF 2.1, including all network-enabled tests) are not listed anywhere: they appear as gaps when a run includes them. The package's TypeScript source does not compile under this repository's strict settings, so `tsconfig.json` maps it to the local declaration `src/adapters/csafrs/csaf-rs.d.ts`, and a test checks that every declared function exists in the package.
 
 **Remote services** (`csaf-validator-service`, `csaf-service`) receive one `POST <url>/api/v1/validate` with the exact selected tests, never a preset. The request carries no credentials, follows no redirect and sends no referrer, so a service behind a redirect must be configured with its final URL. The selected service and its full endpoint stay visible beside the run button, with a note that the complete document goes to that service and that its operator controls retention and logging. There is no confirmation dialog for the service. The confirmation for network-enabled tests stays.
 

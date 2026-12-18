@@ -1,7 +1,9 @@
 /**
  * Maintainer script, and the one way to update the Rust service reference
  * build. Moves the submodule `tools/csaf-rs` to the upstream tag `v<version>`
- * (the current reference version by default), builds the Rust `csaf-service`
+ * (the current reference version by default, or the tag given as second
+ * argument when upstream tags a release differently from its crate version),
+ * builds the Rust `csaf-service`
  * from it, runs it locally and records what it answers, so a reviewer can diff
  * the evidence. It then writes `reference.json` and stages the new submodule
  * commit, which a test compares with `reference.json`. CI, the release
@@ -9,7 +11,7 @@
  * submodule.
  *
  *   git submodule update --init tools/csaf-rs
- *   node scripts/record-rust-service.ts [version]
+ *   node scripts/record-rust-service.ts [version [tag]]
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -35,7 +37,7 @@ const reference = read('src/adapters/rustservice/reference.json') as {
 const VERSION = process.argv[2] ?? reference.version
 if (!/^\d+\.\d+\.\d+$/.test(VERSION))
   throw new Error(`Expected a version such as 0.7.3, got "${VERSION}".`)
-const TAG = `v${VERSION}`
+const TAG = process.argv[3] ?? `v${VERSION}`
 const document20 = read(
   'src/adapters/service/fixtures/reference-image-csaf-2.0-run.json',
 ).request.document

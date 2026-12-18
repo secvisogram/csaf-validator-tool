@@ -67,7 +67,7 @@ export default {
     },
     csafRs: {
       runsLocally:
-        'Runs in this browser in a Web Worker. The document stays on this page. The 15.6 MB WebAssembly module loads when a run starts.',
+        'Runs in this browser in a Web Worker. The document stays on this page. The 13 MB WebAssembly module loads when a run starts.',
       fullSetFiltered:
         'csaf-rs cannot run individual tests. It always runs the complete set for the selected CSAF version, and results for tests you did not select are discarded.',
       gapsObserved:
